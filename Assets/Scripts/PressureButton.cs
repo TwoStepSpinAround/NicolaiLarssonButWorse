@@ -1,17 +1,21 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// A floor button that is pressed while the player or an extra stands on it.
-// While pressed it lowers its target platform; when released the platform goes back up.
+// A floor button that is pressed while enough weight stands on it: the player, extras, reflections, crates
+// or anything marked with ButtonWeight (like a fallen icicle).
+// Each box or crate counts as one weight; heavy buttons need several (e.g. a crate plus an extra).
+// While pressed it activates its target platform (several buttons can share one target).
 public class PressureButton : MonoBehaviour
 {
     public MovingPlatform target;
+    public int requiredWeight = 1;
     public Transform visual;
     public Material releasedMaterial;
     public Material pressedMaterial;
     public float pressDepth = 0.04f;
 
     readonly HashSet<Collider> pressing = new HashSet<Collider>();
+    readonly HashSet<Rigidbody> weights = new HashSet<Rigidbody>();
     Vector3 visualUp;
     bool wasPressed;
 
@@ -22,7 +26,8 @@ public class PressureButton : MonoBehaviour
 
     void OnTriggerEnter(Collider other)
     {
-        if (other.GetComponent<BoxMover>() != null) pressing.Add(other);
+        if (other.GetComponent<BoxMover>() != null || other.GetComponent<Crate>() != null || other.GetComponent<ButtonWeight>() != null)
+            pressing.Add(other);
     }
 
     void OnTriggerExit(Collider other)
@@ -33,9 +38,14 @@ public class PressureButton : MonoBehaviour
     void FixedUpdate()
     {
         pressing.RemoveWhere(c => c == null || !c.enabled);
-        bool pressed = pressing.Count > 0;
 
-        if (target != null) target.SetLowered(pressed);
+        // A box has two colliders (body and foot), so count bodies, not colliders.
+        weights.Clear();
+        foreach (var c in pressing)
+            if (c.attachedRigidbody != null) weights.Add(c.attachedRigidbody);
+        bool pressed = weights.Count >= requiredWeight;
+
+        if (target != null) target.SetPressed(this, pressed);
         if (pressed == wasPressed) return;
         wasPressed = pressed;
 

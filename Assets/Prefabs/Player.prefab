@@ -372,8 +372,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BoxMover
   moveSpeed: 6
-  jumpForce: 6
+  jumpForce: 7
   groundCheckDistance: 0.2
+  isExtra: 0
+  iceStopSpeed: 0.5
 --- !u!114 &8306959619665453049
 MonoBehaviour:
   m_ObjectHideFlags: 0

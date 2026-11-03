@@ -6,16 +6,64 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
-    path: Assets/Scenes/Level1.unity
+    path: Assets/Scenes/Sky Islands/Level1.unity
     guid: 955fca26bdd61394b964c21161237ac6
   - enabled: 1
-    path: Assets/Scenes/Level2.unity
+    path: Assets/Scenes/Sky Islands/Level2.unity
     guid: b9dd98d9ff294b54da59b33f9075010a
   - enabled: 1
-    path: Assets/Scenes/Level3.unity
+    path: Assets/Scenes/Sky Islands/Level3.unity
     guid: 9a3032dff81c1f34dba0c3dcc580e9ef
   - enabled: 1
-    path: Assets/Scenes/Level4.unity
+    path: Assets/Scenes/Sky Islands/Level4.unity
     guid: 2b493514cd6b8e24097f7b549c221b64
+  - enabled: 1
+    path: Assets/Scenes/Sky Islands/Level5.unity
+    guid: 9f8ddcc93e45a8e48b96dfc8cb4a737c
+  - enabled: 1
+    path: Assets/Scenes/Sky Islands/Level6.unity
+    guid: 2e2c54422416d4c489282ec3da5cde0b
+  - enabled: 1
+    path: Assets/Scenes/Sky Islands/Level7.unity
+    guid: 9f05efd4dcdf3fc4daa2f00eb40d3263
+  - enabled: 1
+    path: Assets/Scenes/Sky Islands/Level8.unity
+    guid: 923db8e330911874c9d29e9f387827ba
+  - enabled: 1
+    path: Assets/Scenes/Sky Islands/Level9.unity
+    guid: 26c9b066aa116674e87ae9bb84d60ebf
+  - enabled: 1
+    path: Assets/Scenes/Sky Islands/Level10.unity
+    guid: 42b852ffb12290c4a99168ee99c24d5e
+  - enabled: 1
+    path: Assets/Scenes/Ice World/Ice1.unity
+    guid: 013026122127ae946a1233ec6aa6be0a
+  - enabled: 1
+    path: Assets/Scenes/Ice World/Ice2.unity
+    guid: 07c915a91d9943a428a22edaaaba4673
+  - enabled: 1
+    path: Assets/Scenes/Ice World/Ice3.unity
+    guid: 833e909a4c2649a4791c59b4da7d1d14
+  - enabled: 1
+    path: Assets/Scenes/Ice World/Ice4.unity
+    guid: 21b7e447096a4724bb09885407903009
+  - enabled: 1
+    path: Assets/Scenes/Ice World/Ice5.unity
+    guid: 2230df7b4536a0a4fa49eddce45580aa
+  - enabled: 1
+    path: Assets/Scenes/Ice World/Ice6.unity
+    guid: ae47cc65e9f163e4e935b21caa832454
+  - enabled: 1
+    path: Assets/Scenes/Ice World/Ice7.unity
+    guid: 733f817abf777dd4b8ed60dd1e06ce79
+  - enabled: 1
+    path: Assets/Scenes/Ice World/Ice8.unity
+    guid: dd5386ad2a977434fb562e93089ab418
+  - enabled: 1
+    path: Assets/Scenes/Ice World/Ice9.unity
+    guid: da61b3eb6ff2ce24aa17ac1d03503e2e
+  - enabled: 1
+    path: Assets/Scenes/Ice World/Ice10.unity
+    guid: 59241c3dc01a0204fb1f6751d3f1b773
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}

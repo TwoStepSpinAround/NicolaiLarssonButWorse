@@ -12,12 +12,28 @@ public class LevelManager : MonoBehaviour
 
     public int CurrentExtra;
     public int MaxExtras = 3;
+    // Fewest extras this level can be done with (three stars). -1 uses the preset in GameWorlds.
+    public int minimumExtrasOverride = -1;
+    // Every extra placed this attempt, including ones a blue field gave back or an icicle destroyed.
+    public int ExtrasUsed { get; private set; }
     public Extra extraPrefab;
+    // Level rules.
+    // E swaps the player with their newest moving extra; Q swaps with the reflection.
+    public bool allowSwap;
+    // Above 0, extras are echoes: they replay the player's moves this many seconds late.
+    public float echoDelay;
+    // When false, Shift sends an extra off straight away instead of holding it in place.
+    public bool holdExtras = true;
+
     public string levelTitle;
     [TextArea] public string hint;
     public float killHeight = -10f;
+    // Above 0, landing after a drop higher than this kills the player (and extras). Off in most levels.
+    public float fallDamageHeight;
 
     public PlayerController player;
+    // Mirror copies of the player in this level, if any.
+    public Reflection[] reflections = new Reflection[0];
     public ElevatorPlatform startPlatform;
     public CinemachineCamera playerCamera;
     public float arrivalDepth = 8f;
@@ -33,6 +49,7 @@ public class LevelManager : MonoBehaviour
 
     readonly List<Extra> extras = new List<Extra>();
     bool exiting;
+    bool dying;
 
     public IReadOnlyList<Extra> Extras => extras;
     public bool CanSpawnExtra => CurrentExtra < MaxExtras && extraPrefab != null && !exiting;
@@ -58,6 +75,18 @@ public class LevelManager : MonoBehaviour
     {
         // Fell out of the world.
         if (!exiting && player.transform.position.y < killHeight) ResetLevel();
+
+        // Without its reflection the level can't be finished, so start over.
+        foreach (var reflection in reflections)
+        {
+            if (!exiting && reflection != null && reflection.transform.position.y < killHeight) ResetLevel();
+        }
+
+        // Extras that fall out of the world are given back.
+        for (int i = extras.Count - 1; i >= 0; i--)
+        {
+            if (extras[i] != null && extras[i].transform.position.y < killHeight) RemoveExtra(extras[i]);
+        }
     }
 
     void OnDestroy()
@@ -73,19 +102,105 @@ public class LevelManager : MonoBehaviour
         extra.name = $"Extra {CurrentExtra + 1}";
         extras.Add(extra);
         CurrentExtra++;
+        ExtrasUsed++;
         return extra;
+    }
+
+    // Fewest extras this level can be finished with: the override if set, otherwise the preset.
+    public int MinimumExtras()
+    {
+        return minimumExtrasOverride >= 0 ? minimumExtrasOverride : GameWorlds.MinimumExtrasFor(SceneManager.GetActiveScene().name);
+    }
+
+    // 3 stars on the minimum (or fewer), 2 with one extra more, 1 with two or more extra.
+    public int StarsFor(int used)
+    {
+        return Mathf.Clamp(3 - (used - MinimumExtras()), 1, 3);
+    }
+
+    // Dissolves an extra and gives it back so it can be placed again.
+    public void RemoveExtra(Extra extra)
+    {
+        if (!extras.Remove(extra)) return;
+        Destroy(extra.gameObject);
+        CurrentExtra = Mathf.Max(0, CurrentExtra - 1);
+    }
+
+    // Something lethal (an icicle) hit this object: the player or a reflection means a restart, an extra is lost for good.
+    public void Crush(GameObject target)
+    {
+        var extra = target.GetComponentInParent<Extra>();
+        if (extra != null)
+        {
+            KillExtra(extra);
+            return;
+        }
+        if (target.GetComponentInParent<PlayerController>() != null || target.GetComponentInParent<Reflection>() != null)
+            KillPlayer("CRUSHED BY AN ICICLE");
+    }
+
+    // Called by BoxMover when something lands after falling too far.
+    public void OnFell(GameObject faller)
+    {
+        var extra = faller.GetComponent<Extra>();
+        if (extra != null) KillExtra(extra);
+        else KillPlayer("YOU FELL TOO FAR");
+    }
+
+    // Called by Frost when a box freezes solid.
+    public void OnFrozen(Frost frost)
+    {
+        var extra = frost.GetComponent<Extra>();
+        if (extra != null) extra.FreezeSolid();
+        else if (frost.GetComponent<PlayerController>() != null || frost.GetComponent<Reflection>() != null)
+            KillPlayer("YOU FROZE SOLID");
+    }
+
+    // Unlike RemoveExtra, a killed extra is not given back.
+    public void KillExtra(Extra extra)
+    {
+        if (!extras.Remove(extra)) return;
+        Destroy(extra.gameObject);
+    }
+
+    // The player can't go on: stop them, say why, and restart the level shortly after.
+    public void KillPlayer(string reason)
+    {
+        if (exiting || dying) return;
+        dying = true;
+        player.Freeze();
+        foreach (var reflection in reflections) if (reflection != null) reflection.Freeze();
+        FindAnyObjectByType<LevelHUD>()?.ShowMessage(reason, "Restarting...");
+        StartCoroutine(RestartAfter(1.8f));
+    }
+
+    IEnumerator RestartAfter(float seconds)
+    {
+        yield return new WaitForSeconds(seconds);
+        ResetLevel();
     }
 
     public void ResetLevel()
     {
+        LoadLevel(SceneManager.GetActiveScene().buildIndex);
+    }
+
+    // Starts a level fresh, e.g. from the level menu.
+    public static void LoadLevel(int levelIndex)
+    {
         carriedPose = null;
-        SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+        Time.timeScale = 1f;
+        SceneManager.LoadScene(levelIndex);
     }
 
     public void ReachExit(ElevatorPlatform platform)
     {
-        if (exiting) return;
+        if (exiting || dying) return;
         exiting = true;
+        LevelProgress.MarkCompleted(SceneManager.GetActiveScene().buildIndex);
+        int stars = StarsFor(ExtrasUsed);
+        LevelProgress.RecordStars(SceneManager.GetActiveScene().name, stars);
+        FindAnyObjectByType<LevelHUD>()?.ShowLevelComplete(stars, ExtrasUsed, MinimumExtras());
         StartCoroutine(Exit(platform));
     }
 
@@ -123,6 +238,7 @@ public class LevelManager : MonoBehaviour
         carriedPose = null;
 
         player.Freeze();
+        foreach (var reflection in reflections) reflection.Freeze();
         platform.position = rest + Vector3.down * arrivalDepth;
         playerTransform.position = platform.position + playerOnPlatform;
 
@@ -140,6 +256,11 @@ public class LevelManager : MonoBehaviour
         playerCamera.ForceCameraPosition(cam.transform.position, cam.transform.rotation);
         brain.enabled = true;
         player.Unfreeze();
+        foreach (var reflection in reflections)
+        {
+            reflection.SnapToMirrorOf(playerTransform.position);
+            reflection.Unfreeze();
+        }
     }
 
     // The camera freezes and the end platform carries the player up out of view, then the next level loads.
@@ -148,6 +269,7 @@ public class LevelManager : MonoBehaviour
         var cam = Camera.main;
         cam.GetComponent<CinemachineBrain>().enabled = false;
         player.Freeze();
+        foreach (var reflection in reflections) reflection.Freeze();
 
         Transform platform = exitPlatform.transform;
         Transform playerTransform = player.transform;
@@ -176,7 +298,21 @@ public class LevelManager : MonoBehaviour
             yield return null;
         }
 
-        int next = (SceneManager.GetActiveScene().buildIndex + 1) % SceneManager.sceneCountInBuildSettings;
-        SceneManager.LoadScene(next);
+        // Within a world, ride on to the next level. The last level of a world ends on the
+        // world-complete screen (or the win screen after the final world) instead.
+        int current = SceneManager.GetActiveScene().buildIndex;
+        bool inWorld = GameWorlds.Locate(current, out int world, out int level);
+        bool lastOfWorld = inWorld && level == GameWorlds.All[world].LevelCount - 1;
+        int next = current + 1;
+        if (!lastOfWorld && next < SceneManager.sceneCountInBuildSettings)
+        {
+            SceneManager.LoadScene(next);
+            yield break;
+        }
+
+        carriedPose = null;
+        var winScreen = FindAnyObjectByType<WinScreen>();
+        if (winScreen != null) winScreen.Show(world);
+        else LoadLevel(0);
     }
 }

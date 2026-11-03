@@ -23,6 +23,57 @@ public static class TextureGenerator
     public static TextureSet Hazard() => Generate("Hazard", 512, 2f, PaintHazard);
     public static TextureSet BoxFace() => Generate("BoxFace", 256, 4f, PaintBoxFace);
     public static TextureSet ButtonPlate() => Generate("ButtonPlate", 256, 3f, PaintButton);
+    public static TextureSet LabPanels() => Generate("LabPanels", 512, 4f, PaintLabPanels);
+    public static TextureSet Snow() => Generate("Snow", 512, 2f, PaintSnow);
+    public static TextureSet Ice() => Generate("Ice", 512, 1.5f, PaintIce);
+
+    // Soft white snow with gentle drifts and a few glinting crystals.
+    static void PaintSnow(float u, float v, out Color albedo, out float height)
+    {
+        float drifts = Fbm(u, v, 4, 4, 81);
+        float grain = Fbm(u, v, 64, 2, 82);
+        float sparkle = Smooth(0.86f, 0.9f, Fbm(u, v, 128, 1, 83));
+        float shade = 0.86f + drifts * 0.1f + grain * 0.04f;
+        albedo = new Color(shade * 0.96f, shade * 0.98f, shade, 1f);
+        albedo = Color.Lerp(albedo, Color.white, sparkle * 0.6f);
+        albedo.a = 1f;
+        height = drifts * 0.7f + grain * 0.3f;
+    }
+
+    // Pale blue ice with frosty patches and thin white cracks.
+    static void PaintIce(float u, float v, out Color albedo, out float height)
+    {
+        float depth = Fbm(u, v, 4, 4, 91);
+        float frost = Smooth(0.55f, 0.75f, Fbm(u, v, 8, 4, 92));
+        float cracks = Smooth(0.01f, 0f, Mathf.Abs(Fbm(u, v, 6, 3, 93) - 0.5f));
+        var deep = new Color(0.55f, 0.75f, 0.92f);
+        var light = new Color(0.82f, 0.92f, 1f);
+        albedo = Color.Lerp(deep, light, depth);
+        albedo = Color.Lerp(albedo, new Color(0.93f, 0.96f, 1f), frost * 0.5f);
+        albedo = Color.Lerp(albedo, Color.white, cracks * 0.8f);
+        albedo.a = 1f;
+        height = 0.5f - cracks * 0.4f + frost * 0.1f;
+    }
+
+    // Clean square wall/floor panels with thin seams, for the test-chamber look.
+    static void PaintLabPanels(float u, float v, out Color albedo, out float height)
+    {
+        const int panels = 2;
+        float pu = u * panels, pv = v * panels;
+        int iu = Mathf.FloorToInt(pu), iv = Mathf.FloorToInt(pv);
+        float fx = pu - iu, fy = pv - iv;
+
+        float edge = Mathf.Min(Mathf.Min(fx, 1f - fx), Mathf.Min(fy, 1f - fy)) / panels;
+        float seam = Smooth(0.004f, 0.012f, edge);
+        float bevel = Smooth(0.012f, 0.03f, edge);
+        float tone = Hash(iu, iv, 71);
+        float grime = Fbm(u, v, 16, 4, 72);
+
+        float shade = (0.9f + tone * 0.07f) * (0.94f + grime * 0.08f) * Mathf.Lerp(0.82f, 1f, bevel);
+        albedo = Color.Lerp(new Color(0.2f, 0.21f, 0.23f), new Color(shade, shade, shade), seam);
+        albedo.a = 1f;
+        height = seam * (0.6f + bevel * 0.4f);
+    }
 
     static void PaintGrass(float u, float v, out Color albedo, out float height)
     {

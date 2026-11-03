@@ -452,7 +452,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: RESET LEVEL
+  m_Text: 'RESET LEVEL [R]'
 --- !u!114 &845728211342432636
 MonoBehaviour:
   m_ObjectHideFlags: 0

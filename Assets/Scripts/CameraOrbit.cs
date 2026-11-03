@@ -3,6 +3,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 
 // Orbits the Cinemachine camera around its target while the right mouse button is held.
+// The cursor is hidden and locked to the game window, except while R is held so the HUD can be clicked.
 [RequireComponent(typeof(CinemachineOrbitalFollow))]
 public class CameraOrbit : MonoBehaviour
 {
@@ -17,14 +18,31 @@ public class CameraOrbit : MonoBehaviour
         orbit = GetComponent<CinemachineOrbitalFollow>();
     }
 
+    void OnEnable()
+    {
+        SetCursorVisible(false);
+    }
+
+    // Clicking back into the window after alt-tabbing hides the cursor again.
+    void OnApplicationFocus(bool hasFocus)
+    {
+        if (hasFocus) SetCursorVisible(IsShowCursorHeld() || HudUI.ScreenOpen);
+    }
+
     void Update()
     {
-        var mouse = Mouse.current;
-        if (mouse == null) return;
+        // Menu and win screens own the cursor, and the game is paused while they're open.
+        if (HudUI.ScreenOpen) return;
 
-        if (mouse.rightButton.wasPressedThisFrame) SetCursorLocked(true);
-        if (mouse.rightButton.wasReleasedThisFrame) SetCursorLocked(false);
-        if (!mouse.rightButton.isPressed) return;
+        var keyboard = Keyboard.current;
+        if (keyboard != null)
+        {
+            if (keyboard.rKey.wasPressedThisFrame) SetCursorVisible(true);
+            if (keyboard.rKey.wasReleasedThisFrame) SetCursorVisible(false);
+        }
+
+        var mouse = Mouse.current;
+        if (mouse == null || !mouse.rightButton.isPressed) return;
 
         Vector2 delta = mouse.delta.ReadValue();
 
@@ -36,14 +54,11 @@ public class CameraOrbit : MonoBehaviour
         orbit.VerticalAxis.Value = orbit.VerticalAxis.ClampValue(orbit.VerticalAxis.Value + vertical);
     }
 
-    void OnDisable()
-    {
-        SetCursorLocked(false);
-    }
+    static bool IsShowCursorHeld() => Keyboard.current != null && Keyboard.current.rKey.isPressed;
 
-    static void SetCursorLocked(bool locked)
+    static void SetCursorVisible(bool visible)
     {
-        Cursor.lockState = locked ? CursorLockMode.Locked : CursorLockMode.None;
-        Cursor.visible = !locked;
+        Cursor.lockState = visible ? CursorLockMode.None : CursorLockMode.Locked;
+        Cursor.visible = visible;
     }
 }

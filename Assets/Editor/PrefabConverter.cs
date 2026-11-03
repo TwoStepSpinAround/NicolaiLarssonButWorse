@@ -26,11 +26,16 @@ public static class PrefabConverter
     {
         public string prefab;
         public Func<Scene, IEnumerable<GameObject>> find;
+        // Keep the scene object's script settings (e.g. a gate's timer or a pad's launch speed) as overrides.
+        public bool copyValues;
+        // Keep the scene object's size (e.g. fields of different sizes) as an override.
+        public bool keepScale;
     }
 
     static readonly Target[] Targets =
     {
         new Target { prefab = "Player", find = s => Find<PlayerController>(s) },
+        new Target { prefab = "Reflection", find = s => Find<Reflection>(s) },
         new Target { prefab = "StartPlatform", find = s => Find<ElevatorPlatform>(s, p => !p.isExit) },
         new Target { prefab = "EndPlatform", find = s => Find<ElevatorPlatform>(s, p => p.isExit) },
         new Target { prefab = "PlayerCamera", find = s => Find<CinemachineCamera>(s) },
@@ -39,9 +44,19 @@ public static class PrefabConverter
         new Target { prefab = "GlobalVolume", find = s => Find<Volume>(s) },
         new Target { prefab = "HUD", find = s => Find<LevelHUD>(s) },
         new Target { prefab = "EventSystem", find = s => Find<EventSystem>(s) },
-        new Target { prefab = "Button", find = s => Find<PressureButton>(s) },
-        new Target { prefab = "Gate", find = s => Find<MovingPlatform>(s) },
+        // Only standard-size buttons; small ice-puzzle buttons and odd sizes keep their own size.
+        new Target { prefab = "Button", find = s => Find<PressureButton>(s, b => b.requiredWeight <= 1 && ButtonSize(b, 2f)), copyValues = true },
+        new Target { prefab = "HeavyButton", find = s => Find<PressureButton>(s, b => b.requiredWeight > 1 && ButtonSize(b, 3f)), copyValues = true },
+        new Target { prefab = "Crate", find = s => Find<Crate>(s) },
+        new Target { prefab = "LaserGrid", find = s => Find<SelectiveBarrier>(s), keepScale = true },
+        new Target { prefab = "InverterField", find = s => Find<InverterField>(s), keepScale = true },
+        new Target { prefab = "FreezingMist", find = s => Find<FreezeZone>(s), keepScale = true },
+        new Target { prefab = "Fire", find = s => Find<HeatZone>(s) },
+        // Only gates; lifts and other moving platforms have their own sizes and stay as they are.
+        new Target { prefab = "Gate", find = s => Find<MovingPlatform>(s, p => p.name.StartsWith("Gate")), copyValues = true },
         new Target { prefab = "Seesaw", find = FindSeesaws },
+        new Target { prefab = "ExtraField", find = s => Find<ExtraField>(s), keepScale = true },
+        new Target { prefab = "JumpPad", find = s => Find<JumpPad>(s), copyValues = true },
     };
 
     static PrefabConverter()
@@ -87,7 +102,7 @@ public static class PrefabConverter
     {
         EnsureFolder(PrefabFolder);
         var replaced = new Dictionary<Object, Object>();
-        var pairs = new List<(GameObject oldRoot, GameObject newRoot)>();
+        var pairs = new List<(GameObject oldRoot, GameObject newRoot, bool copyValues)>();
 
         foreach (var target in Targets)
         {
@@ -110,18 +125,21 @@ public static class PrefabConverter
                 instance.name = go.name;
                 instance.transform.SetParent(go.transform.parent, false);
                 instance.transform.SetSiblingIndex(go.transform.GetSiblingIndex());
-                instance.transform.SetPositionAndRotation(go.transform.position, MatchRotation(go.transform, prefab.transform));
+                // Objects that keep their own size also keep their own orientation; others are turned to fit.
+                var rotation = target.keepScale ? go.transform.rotation : MatchRotation(go.transform, prefab.transform);
+                instance.transform.SetPositionAndRotation(go.transform.position, rotation);
+                if (target.keepScale) instance.transform.localScale = go.transform.localScale;
 
                 MapHierarchy(go, instance, replaced);
-                pairs.Add((go, instance));
+                pairs.Add((go, instance, target.copyValues));
             }
         }
 
         if (pairs.Count == 0) return;
 
         // Links the old objects had to the rest of the scene (camera target, button target, ...).
-        foreach (var (oldRoot, newRoot) in pairs)
-            CopySceneReferences(oldRoot, newRoot, replaced);
+        foreach (var (oldRoot, newRoot, copyValues) in pairs)
+            CopySceneReferences(oldRoot, newRoot, replaced, copyValues);
 
         // Everything in the scene that pointed at an old object now points at its replacement.
         foreach (var root in scene.GetRootGameObjects())
@@ -130,10 +148,16 @@ public static class PrefabConverter
                 if (component != null) Remap(component, replaced);
         }
 
-        foreach (var (oldRoot, _) in pairs)
+        foreach (var (oldRoot, _, _) in pairs)
             Object.DestroyImmediate(oldRoot);
 
         EditorSceneManager.MarkSceneDirty(scene);
+    }
+
+    static bool ButtonSize(PressureButton button, float size)
+    {
+        var trigger = button.GetComponent<BoxCollider>();
+        return trigger != null && Mathf.Abs(trigger.size.x - size) < 0.01f;
     }
 
     static IEnumerable<GameObject> Find<T>(Scene scene, Func<T, bool> filter = null) where T : Component
@@ -202,7 +226,7 @@ public static class PrefabConverter
     }
 
     // Copies references to scene objects outside the old hierarchy onto the matching new components.
-    static void CopySceneReferences(GameObject oldRoot, GameObject newRoot, Dictionary<Object, Object> map)
+    static void CopySceneReferences(GameObject oldRoot, GameObject newRoot, Dictionary<Object, Object> map, bool copyValues)
     {
         foreach (var oldComponent in oldRoot.GetComponentsInChildren<Component>(true))
         {
@@ -215,9 +239,19 @@ public static class PrefabConverter
             var property = source.GetIterator();
             while (property.NextVisible(true))
             {
+                // Plain script settings (numbers, vectors, toggles) on our own scripts.
+                if (copyValues && oldComponent is MonoBehaviour && property.propertyType != SerializedPropertyType.ObjectReference
+                    && !property.hasVisibleChildren)
+                {
+                    destination.CopyFromSerializedProperty(property);
+                    continue;
+                }
+
                 if (!IsUserReference(property)) continue;
+                // Only links to other objects in the scene. Generated meshes and other in-memory assets
+                // stay as the prefab has them, otherwise they become overrides that block prefab edits.
                 var value = property.objectReferenceValue;
-                if (value == null || EditorUtility.IsPersistent(value) || IsInside(value, oldRoot)) continue;
+                if (!IsSceneObject(value) || IsInside(value, oldRoot)) continue;
 
                 var copy = destination.FindProperty(property.propertyPath);
                 if (copy != null) copy.objectReferenceValue = value;
@@ -251,6 +285,12 @@ public static class PrefabConverter
             }
         }
         if (changed) serialized.ApplyModifiedPropertiesWithoutUndo();
+    }
+
+    static bool IsSceneObject(Object value)
+    {
+        var go = value as GameObject ?? (value as Component)?.gameObject;
+        return go != null && go.scene.IsValid();
     }
 
     static bool IsInside(Object value, GameObject root)
