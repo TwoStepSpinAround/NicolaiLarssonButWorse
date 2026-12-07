@@ -108,14 +108,7 @@ The timetable is also in [Hand-in/Timetable.pdf](Hand-in/Timetable.pdf).
 
 ## References
 
-- Portal (Valve, 2007) – the original game the idea is based on
 - [ambientCG](https://ambientcg.com) – CC0 textures Grass001, Rock030, MetalPlates006, WoodFloor041, Snow006, Ice002, Tiles107 and PaintedMetal009
-- [Unity Manual: Rigidbody physics](https://docs.unity3d.com/Manual/rigidbody-physics-section.html)
-- [Unity Manual: Hinge Joint](https://docs.unity3d.com/Manual/class-HingeJoint.html)
-- [Unity Scripting API: Physics.Raycast](https://docs.unity3d.com/ScriptReference/Physics.Raycast.html)
-- [Cinemachine documentation](https://docs.unity3d.com/Packages/com.unity.cinemachine@latest)
-- [Input System documentation](https://docs.unity3d.com/Packages/com.unity.inputsystem@latest)
-- [Unity Scripting API: PlayerPrefs](https://docs.unity3d.com/ScriptReference/PlayerPrefs.html)
 - Claude (Anthropic) – AI assistant used for help with writing and debugging scripts
 - GitHub Copilot (Visual Studio) – AI code completion used while writing scripts
 
@@ -123,7 +116,7 @@ The timetable is also in [Hand-in/Timetable.pdf](Hand-in/Timetable.pdf).
 
 I used Claude (Anthropic) and GitHub Copilot in Visual Studio as AI assistants during the project, in three ways:
 
-- **Vibe coding:** Scripts were vibe coded with AI (Claude and GitHub Copilot in Visual Studio).
+- **Coding:** Scripts were coded with support from AI (Claude and GitHub Copilot inside Visual Studio).
 - **Grammar check:** the AI helped grammar-check, wording and formulating the report and this README.
 - **Tips and tricks:** advice on Unity features such as Cinemachine, Rigidbodies and triggers, finding free textures, and uploading the project to GitHub.
 
