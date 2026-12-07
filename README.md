@@ -1,5 +1,7 @@
 # Mini Project - But Worse Portal
 
+<img src="Hand-in/Poster.png" alt="Portal But Worse poster" width="400">
+
 <!-- Put the gameplay video here: edit this README on github.com, drag the video file into the editor
      where this comment is, and GitHub inserts a link that plays inline. Then delete this comment. -->
 
@@ -98,8 +100,10 @@ Game features:
 | Finding textures, making materials, lighting and particles | 2 |
 | UI: HUD, level menu, stars, win screen and saving | 2.5 |
 | Playtesting and bugfixing (boxes catching on floor seams, buttons counting a box twice) | 2 |
-| Making the report and readme | 1 |
+| Making the report, readme, poster and video | 1 |
 | **All** | **38** |
+
+The timetable is also in [Hand-in/Timetable.pdf](Hand-in/Timetable.pdf).
 
 ## References
 
