@@ -117,12 +117,13 @@ The timetable is also in [Hand-in/Timetable.pdf](Hand-in/Timetable.pdf).
 - [Input System documentation](https://docs.unity3d.com/Packages/com.unity.inputsystem@latest)
 - [Unity Scripting API: PlayerPrefs](https://docs.unity3d.com/ScriptReference/PlayerPrefs.html)
 - Claude (Anthropic) – AI assistant used for help with writing and debugging scripts
+- GitHub Copilot (Visual Studio) – AI code completion used while writing scripts
 
 ## AI Declaration
 
-I used Claude (Anthropic) as an AI assistant during the project, in three ways:
+I used Claude (Anthropic) and GitHub Copilot in Visual Studio as AI assistants during the project, in three ways:
 
-- **Vibe coding:** Scripts were vibe coded with AI.
+- **Vibe coding:** Scripts were vibe coded with AI (Claude and GitHub Copilot in Visual Studio).
 - **Grammar check:** the AI helped grammar-check, wording and formulating the report and this README.
 - **Tips and tricks:** advice on Unity features such as Cinemachine, Rigidbodies and triggers, finding free textures, and uploading the project to GitHub.
 
