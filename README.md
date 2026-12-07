@@ -114,9 +114,10 @@ The timetable is also in [Hand-in/Timetable.pdf](Hand-in/Timetable.pdf).
 
 ## AI Declaration
 
-I used Claude (Anthropic) and GitHub Copilot in Visual Studio as AI assistants during the project, in three ways:
+I used Claude (Anthropic) and GitHub Copilot in Visual Studio as AI assistants during the project, in four ways:
 
 - **Coding:** Scripts were coded with support from AI (Claude and GitHub Copilot inside Visual Studio).
+- **Levels:** I made the first four levels (Level 1–4) myself. For the following levels I experimented with using Claude Code to build them.
 - **Grammar check:** the AI helped grammar-check, wording and formulating the report and this README.
 - **Tips and tricks:** advice on Unity features such as Cinemachine, Rigidbodies and triggers, finding free textures, and uploading the project to GitHub.
 
