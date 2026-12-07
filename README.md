@@ -2,8 +2,9 @@
 
 <img src="Hand-in/Poster.png" alt="Portal But Worse poster" width="400">
 
-<!-- Put the gameplay video here: edit this README on github.com, drag the video file into the editor
-     where this comment is, and GitHub inserts a link that plays inline. Then delete this comment. -->
+**Gameplay video:** [youtu.be/wvqZiJf_Ex4](https://youtu.be/wvqZiJf_Ex4)
+
+[![Gameplay video](https://img.youtube.com/vi/wvqZiJf_Ex4/hqdefault.jpg)](https://youtu.be/wvqZiJf_Ex4)
 
 ## Overview of the Game
 
