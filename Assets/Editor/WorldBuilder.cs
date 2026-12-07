@@ -441,13 +441,13 @@ public static class WorldBuilder
 
     static void BuildMaterials()
     {
-        var grass = TextureGenerator.Grass();
-        var stone = TextureGenerator.Stone();
-        var metal = TextureGenerator.Metal();
-        var wood = TextureGenerator.Wood();
-        var hazard = TextureGenerator.Hazard();
-        var box = TextureGenerator.BoxFace();
-        var button = TextureGenerator.ButtonPlate();
+        var grass = LoadTextures("Grass");
+        var stone = LoadTextures("Stone");
+        var metal = LoadTextures("Metal");
+        var wood = LoadTextures("Wood");
+        var hazard = LoadTextures("Hazard");
+        TextureSet? box = null;
+        TextureSet? button = null;
 
         grassMat = GetMaterial("Ground", Color.white, grass, smoothness: 0.05f);
         stoneMat = GetMaterial("Obstacle", Color.white, stone, smoothness: 0.15f);
@@ -468,7 +468,7 @@ public static class WorldBuilder
         barkMat = GetMaterial("Bark", new Color(0.6f, 0.45f, 0.35f), wood, smoothness: 0.1f);
         cloudMat = GetMaterial("Cloud", Color.white, smoothness: 0f, emission: new Color(0.35f, 0.38f, 0.42f));
 
-        var panels = TextureGenerator.LabPanels();
+        var panels = LoadTextures("LabPanels");
         labWallMat = GetMaterial("LabWall", new Color(0.95f, 0.96f, 0.97f), panels, smoothness: 0.35f);
         labFloorMat = GetMaterial("LabFloor", new Color(0.46f, 0.48f, 0.52f), panels, smoothness: 0.3f);
         liftMat = GetMaterial("Lift", new Color(0.55f, 0.82f, 1f), metal, smoothness: 0.55f, metallic: 0.6f,
@@ -494,8 +494,8 @@ public static class WorldBuilder
         skyMat = GetSkyMaterial("Sky", new Color(0.42f, 0.58f, 0.86f), new Color(0.55f, 0.66f, 0.78f), 0.85f, 1.3f);
         iceSkyMat = GetSkyMaterial("IceSky", new Color(0.6f, 0.72f, 0.9f), new Color(0.86f, 0.9f, 0.96f), 0.6f, 1.45f);
 
-        var snow = TextureGenerator.Snow();
-        var ice = TextureGenerator.Ice();
+        var snow = LoadTextures("Snow");
+        var ice = LoadTextures("Ice");
         snowMat = GetMaterial("Snow", Color.white, snow, smoothness: 0.2f);
         iceMat = GetMaterial("IceFloor", Color.white, ice, smoothness: 0.92f, metallic: 0.1f);
         iceBlockMat = GetMaterial("IceBlock", new Color(0.75f, 0.9f, 1f), ice, smoothness: 0.95f,
@@ -1961,9 +1961,8 @@ public static class WorldBuilder
         var existing = AssetDatabase.LoadAssetAtPath<Extra>(ExtraPrefabPath);
         if (existing != null) return existing;
 
-        var box = TextureGenerator.BoxFace();
-        var solid = GetMaterial("Extra", new Color(0.3f, 0.6f, 1f), box, smoothness: 0.45f);
-        var ghost = GetMaterial("ExtraGhost", new Color(0.45f, 0.72f, 1f, 0.4f), box, smoothness: 0.6f,
+        var solid = GetMaterial("Extra", new Color(0.3f, 0.6f, 1f), smoothness: 0.45f);
+        var ghost = GetMaterial("ExtraGhost", new Color(0.45f, 0.72f, 1f, 0.4f), smoothness: 0.6f,
             emission: new Color(0.05f, 0.15f, 0.3f), transparent: true);
 
         var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
@@ -2230,7 +2229,25 @@ public static class WorldBuilder
             AssetDatabase.CreateFolder("Assets", path.Substring("Assets/".Length));
     }
 
-    static Material GetMaterial(string name, Color color, TextureGenerator.TextureSet? textures = null,
+    // A colour map and its normal map, downloaded from ambientCG (CC0) into Assets/Textures.
+    public struct TextureSet
+    {
+        public Texture2D albedo;
+        public Texture2D normal;
+    }
+
+    const string TextureFolder = "Assets/Textures";
+
+    static TextureSet LoadTextures(string name)
+    {
+        return new TextureSet
+        {
+            albedo = AssetDatabase.LoadAssetAtPath<Texture2D>($"{TextureFolder}/{name}.png"),
+            normal = AssetDatabase.LoadAssetAtPath<Texture2D>($"{TextureFolder}/{name}_Normal.png"),
+        };
+    }
+
+    static Material GetMaterial(string name, Color color, TextureSet? textures = null,
         float smoothness = 0.3f, float metallic = 0f, Color emission = default, bool transparent = false)
     {
         EnsureFolder(MaterialFolder);
