@@ -116,3 +116,13 @@ The timetable is also in [Hand-in/Timetable.pdf](Hand-in/Timetable.pdf).
 - [Input System documentation](https://docs.unity3d.com/Packages/com.unity.inputsystem@latest)
 - [Unity Scripting API: PlayerPrefs](https://docs.unity3d.com/ScriptReference/PlayerPrefs.html)
 - Claude (Anthropic) – AI assistant used for help with writing and debugging scripts
+
+## AI Declaration
+
+I used Claude (Anthropic) as an AI assistant during the project, in three ways:
+
+- **Vibe coding:** most of the scripts were written by describing what I wanted to the AI, then testing the result in Unity and asking for changes and bug fixes until the game worked the way I wanted.
+- **Grammar check:** the AI helped write and grammar-check the report and this README.
+- **Tips and tricks:** advice on Unity features such as Cinemachine, Rigidbodies and triggers, finding free textures, and uploading the project to GitHub.
+
+I have gone through the code and can explain how the main parts work.
